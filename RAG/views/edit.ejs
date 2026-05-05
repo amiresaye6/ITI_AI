@@ -1,0 +1,111 @@
+<div class="flex-1 overflow-y-auto custom-scrollbar p-8 fade-in relative">
+  <div class="max-w-3xl mx-auto space-y-8">
+    
+    <div class="flex items-center justify-between border-b border-slate-700/50 pb-6">
+      <div>
+        <h2 class="text-3xl font-extrabold text-white flex items-center gap-3">
+          <i data-lucide="settings-2" class="w-8 h-8 text-accent"></i>
+          Settings: <%= currentModel.name %>
+        </h2>
+        <p class="text-slate-400 mt-2">Manage configuration and knowledge base for this model.</p>
+      </div>
+      
+      <!-- Delete Action -->
+      <form action="/rag/<%= currentModel._id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this RAG model and all its data? This cannot be undone.');">
+        <button type="submit" class="px-4 py-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 transition-colors flex items-center gap-2 font-medium">
+          <i data-lucide="trash-2" class="w-4 h-4"></i> Delete Model
+        </button>
+      </form>
+    </div>
+
+    <!-- Update Form -->
+    <form action="/rag/<%= currentModel._id %>/update" method="POST" enctype="multipart/form-data" class="glass-panel rounded-2xl p-8 shadow-xl">
+      
+      <div class="space-y-6">
+        <div>
+          <h3 class="text-lg font-semibold text-white mb-4 border-b border-slate-700/50 pb-2">General Info</h3>
+          <div class="space-y-4">
+            <div class="space-y-2">
+              <label class="block text-sm font-medium text-slate-300">Description</label>
+              <textarea name="description" rows="2" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-accent transition-all"><%= currentModel.description %></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+               <div class="space-y-2">
+                 <label class="block text-sm font-medium text-slate-500">Provider (Read-only)</label>
+                 <input type="text" value="<%= currentModel.provider %>" disabled class="w-full bg-slate-800/50 border border-slate-700/50 rounded-lg px-4 py-2.5 text-slate-400 cursor-not-allowed">
+               </div>
+               <div class="space-y-2">
+                 <label class="block text-sm font-medium text-slate-500">API Key</label>
+                 <input type="password" value="********" disabled class="w-full bg-slate-800/50 border border-slate-700/50 rounded-lg px-4 py-2.5 text-slate-400 cursor-not-allowed">
+                 <p class="text-[10px] text-slate-500">API Key cannot be changed after creation.</p>
+               </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4">
+          <h3 class="text-lg font-semibold text-white mb-4 border-b border-slate-700/50 pb-2">Knowledge Base Management</h3>
+          <p class="text-sm text-slate-400 mb-4">You can upload an additional document to expand this model's knowledge.</p>
+          
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="space-y-2">
+              <label class="block text-sm font-medium text-slate-300">New Chunk Size</label>
+              <input type="number" name="chunkSize" value="<%= currentModel.chunkSize %>" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-accent transition-all">
+            </div>
+            <div class="space-y-2">
+              <label class="block text-sm font-medium text-slate-300">New Chunk Overlap</label>
+              <input type="number" name="chunkOverlap" value="<%= currentModel.chunkOverlap %>" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-accent transition-all">
+            </div>
+          </div>
+
+          <div class="relative border-2 border-dashed border-slate-600 hover:border-accent rounded-xl p-6 text-center transition-colors bg-slate-900/30 group">
+            <input type="file" name="dataset" accept=".txt,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" id="file-upload">
+            <div class="pointer-events-none flex flex-col items-center gap-2">
+              <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 group-hover:bg-accent/20 group-hover:text-accent">
+                <i data-lucide="file-plus" class="w-5 h-5 text-slate-400 group-hover:text-accent transition-colors"></i>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-slate-300">Upload additional document</p>
+                <p id="file-name" class="text-xs text-accent mt-2 font-medium hidden"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-6 flex justify-end">
+          <button type="submit" class="px-6 py-2.5 rounded-lg font-medium text-white bg-accent hover:bg-accentHover transition-colors shadow-lg shadow-accent/20 flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i> Save Changes
+          </button>
+        </div>
+      </div>
+      
+      <!-- Loading overlay -->
+      <div id="loading-overlay" class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex-col items-center justify-center hidden rounded-2xl">
+        <div class="w-16 h-16 border-4 border-slate-700 border-t-accent rounded-full animate-spin mb-4"></div>
+        <h3 class="text-xl font-semibold text-white animate-pulse">Updating Knowledge Base...</h3>
+      </div>
+      
+    </form>
+  </div>
+</div>
+
+<script>
+  document.getElementById('file-upload').addEventListener('change', function(e) {
+    const fileName = e.target.files[0]?.name;
+    const fileNameDisplay = document.getElementById('file-name');
+    if (fileName) {
+      fileNameDisplay.textContent = `Selected: ${fileName}`;
+      fileNameDisplay.classList.remove('hidden');
+    } else {
+      fileNameDisplay.classList.add('hidden');
+    }
+  });
+
+  document.querySelector('form[action^="/rag"]').addEventListener('submit', function() {
+    // Only show loading if a file is being uploaded
+    if (document.getElementById('file-upload').files.length > 0) {
+      document.getElementById('loading-overlay').classList.remove('hidden');
+      document.getElementById('loading-overlay').classList.add('flex');
+    }
+  });
+</script>

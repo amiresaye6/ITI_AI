@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<%- include('partials/head') %>
+<body class="h-screen overflow-hidden flex bg-darkBg text-slate-200">
+  <!-- Background effects -->
+  <div class="absolute inset-0 z-0 pointer-events-none">
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-accent/10 rounded-full blur-[128px]"></div>
+    <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-[128px]"></div>
+  </div>
+
+  <%- include('partials/sidebar', { models: models, currentModelId: currentModelId }) %>
+
+  <main class="flex-1 h-full relative z-10 flex flex-col overflow-hidden bg-[#0f172a]/50 backdrop-blur-sm">
+    <%- body %>
+  </main>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>
